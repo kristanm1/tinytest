@@ -17,6 +17,7 @@ namespace tinytest
 
     class TinyTest
     {
+        friend class Bundle;
     public:
         static TinyTest& instance();
         static int       execute();
@@ -30,15 +31,15 @@ namespace tinytest
         TinyTest(TinyTest const&)            = delete;
         TinyTest& operator=(TinyTest const&) = delete;
 
-        void registerBundle(Bundle const& bundle);
+        void registerBundle(Bundle& bundle);
 
         void setOption(Options::Bool option, bool value);
 
     private:
         TinyTest();
 
-        std::vector<Bundle const*> m_bundles{};
-        Options                    m_options{};
+        Options              m_options{};
+        std::vector<Bundle*> m_bundles{};
     };
 
 }

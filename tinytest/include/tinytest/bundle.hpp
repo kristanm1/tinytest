@@ -28,18 +28,25 @@ namespace tinytest
 {
 
     struct Options;
+    class Bundle;
+
+    namespace Labels
+    {
+        char const* result(bool result);
+    }
 
     class TestCase
     {
-        friend class Bundle;
     public:
-        using Function = bool(*)(void);
+        using function_t = bool(*)(void);
+        TestCase(Bundle& bundle, char const* name, function_t function);
 
-        TestCase(Bundle& bundle, char const* name, Function function);
+        bool run()                const { return m_function(); }
+        void display(bool result) const;
 
     private:
         char const* m_name;
-        Function    m_function;
+        function_t  m_function;
     };
 
     class Bundle
@@ -49,17 +56,18 @@ namespace tinytest
     public:
         Bundle(char const* name);
 
-        bool execute(Options const& options) const;
-
-        static char const* resultLabel(bool result);
+        void run(Options const& options);
+        void display() const;
+        bool result()  const { return m_tests.size() == m_passedCount; }
 
     private:
-        using showFunc_t = bool(*)(TestCase const*);
-        
-        bool execute(showFunc_t func)  const;
+        using display_t = bool(*)(TestCase const*, bool result);
+        void run(display_t callback);
 
         char const*                  m_name;
         std::vector<TestCase const*> m_tests{};
+        unsigned                     m_passedCount   = 0;
+        bool                         m_testDisplayed = false;
     };
 
 }

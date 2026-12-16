@@ -9,5 +9,5 @@ TINYTEST_TEST(math, add)
 
 TINYTEST_TEST(math, multiply)
 {
-    return 2 * 3 == 5;
+    return 2 * 3 == 6;
 }

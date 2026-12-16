@@ -35,10 +35,13 @@ int TinyTest::execute()
     int result     = EXIT_SUCCESS;
     for (auto bundle : instance.m_bundles)
     {
-        bool bundleResult = bundle->execute(instance.m_options);
-        std::cout << Bundle::resultLabel(bundleResult) << bundle->m_name << " [BUNDLE]\n" << std::endl;
+        bundle->run(instance.m_options);
+        bundle->display();
 
-        if (!bundleResult)
+        if (bundle->m_testDisplayed && bundle != instance.m_bundles.back())
+            std::cout << '\n';
+
+        if (!bundle->result())
             result = EXIT_FAILURE;
     }
 
@@ -55,7 +58,7 @@ void TinyTest::setOption(Options::Bool option, bool value)
     }
 }
 
-void TinyTest::registerBundle(Bundle const& bundle)
+void TinyTest::registerBundle(Bundle& bundle)
 {
     m_bundles.push_back(&bundle);
 }

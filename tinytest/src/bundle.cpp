@@ -5,17 +5,21 @@
 
 using namespace tinytest;
 
-namespace
+char const* Labels::result(bool result)
 {
-    char const* sc_pass = "[PASS] ";
-    char const* sc_fail = "[FAIL] ";
+    return result ? "[PASS] " : "[FAIL] ";
 }
 
-TestCase::TestCase(Bundle& bundle, char const* name, Function function)
+TestCase::TestCase(Bundle& bundle, char const* name, function_t function)
     : m_name(name)
     , m_function(function)
 {
     bundle.m_tests.push_back(this);
+}
+
+void TestCase::display(bool result) const
+{
+    std::cout << Labels::result(result) << m_name << "\n";
 }
 
 Bundle::Bundle(char const* name) : m_name(name)
@@ -23,38 +27,41 @@ Bundle::Bundle(char const* name) : m_name(name)
     TinyTest::instance().registerBundle(*this);
 }
 
-char const* Bundle::resultLabel(bool result)
+void Bundle::run(display_t callback)
 {
-    return result ? sc_pass : sc_fail;
-}
-
-bool Bundle::execute(showFunc_t func) const
-{
-    bool result = true;
     for (auto test : m_tests)
-        if (!func(test))
-            result = false;
+    {
+        bool result = test->run();
 
-    return result;
+        if (result)
+            m_passedCount++;
+        
+        if (callback(test, result))
+            m_testDisplayed = true;
+    }
 }
 
-bool Bundle::execute(Options const& options) const
+void Bundle::display() const
+{
+    std::cout << Labels::result(result()) << m_name << " [BUNDLE]" << '\n';
+}
+
+void Bundle::run(Options const& options)
 {
     if (!options.showPassedTest)
-        return execute(
-            [](TestCase const* test){
-                bool testResult = test->m_function();
-                if (!testResult)
-                    std::cout << sc_fail << test->m_name << "\n";
-                return testResult;
+        run(
+            [](TestCase const* test, bool result){
+                if (!result)
+                    test->display(result);
+                
+                return !result;
             }
         );
-
-    return execute(
-        [](TestCase const* test){
-            bool testResult = test->m_function();
-            std::cout << Bundle::resultLabel(testResult) << test->m_name << "\n";
-            return testResult;
-        }
-    );
+    else
+        run(
+            [](TestCase const* test, bool result){
+                test->display(result);
+                return true;
+            }
+        );
 }
