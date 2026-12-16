@@ -8,8 +8,7 @@ Tests are registered automatically through static objects.
 - Group tests into **bundles**.
 - Define bundle with `TINYTEST_BUNDLE`.
 - Define individual tests with `TINYTEST_TEST`.
-- Register bundles and test cases through static initialization.
-- Use plain function pointers for test execution.
+- Bundles and test cases are automatically registered.
 - Report individual test results as `[PASS]` or `[FAIL]`.
 - Return a process exit code from the test runner. 
 
@@ -23,7 +22,7 @@ cmake --build build
 ## Writing tests
 
 Include `tinytest/bundle.hpp` in a test source file. Declare a bundle, then define
-tests belonging to that bundle:
+tests belonging to that bundle. Each test returns a `bool`.
 
 ```cpp
 #include "tinytest/bundle.hpp"
@@ -41,13 +40,7 @@ TINYTEST_TEST(Math, Multiplication)
 }
 ```
 
-Each test body returns a `bool`:
-
 ## Running the tests
-
-In your program's `main()` function, include `tinytest/tinytest.hpp` and return
-`TINYTEST_EXECUTE`:
-
 ```cpp
 #include "tinytest/tinytest.hpp"
 
@@ -58,5 +51,4 @@ int main()
 ```
 
 TinyTest executes the registered bundles and prints a result for each executed test,
-followed by a result for its bundle. A successful run returns `EXIT_SUCCESS`; a failed run
-currently returns `EXIT_FAILURE`.
+followed by a result for its bundle. A successful run returns `EXIT_SUCCESS` and a failed run returns `EXIT_FAILURE`.

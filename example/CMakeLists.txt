@@ -6,7 +6,5 @@ target_link_libraries(testexample
 
 target_sources(testexample
     PRIVATE
-        src/test1.cpp
-        src/test2.cpp
-        src/test3.cpp
+        src/test.cpp
         src/main.cpp)

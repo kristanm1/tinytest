@@ -20,6 +20,10 @@ TinyTest& TinyTest::instance()
     return *s_instance;
 }
 
+TinyTest::TinyTest() {
+
+}
+
 void TinyTest::destroy()
 {
     delete s_instance;
@@ -27,10 +31,11 @@ void TinyTest::destroy()
 
 int TinyTest::execute()
 {
-    int result = EXIT_SUCCESS;
-    for (auto bundle : TinyTest::instance().m_bundles)
+    auto& instance = TinyTest::instance();
+    int result     = EXIT_SUCCESS;
+    for (auto bundle : instance.m_bundles)
     {
-        bool bundleResult = bundle->execute();
+        bool bundleResult = bundle->execute(instance.m_options);
         std::cout << Bundle::resultLabel(bundleResult) << bundle->m_name << " [BUNDLE]\n" << std::endl;
 
         if (!bundleResult)
@@ -38,6 +43,16 @@ int TinyTest::execute()
     }
 
     return result;
+}
+
+void TinyTest::setOption(Options::Bool option, bool value)
+{
+    switch (option)
+    {
+        case Options::Bool::ShowPass:
+            TinyTest::instance().m_options.showPassedTest = value;
+            break;
+    }
 }
 
 void TinyTest::registerBundle(Bundle const& bundle)

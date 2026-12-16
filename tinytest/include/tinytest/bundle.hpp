@@ -9,7 +9,7 @@
 #define TINYTEST_BUNDLE(bundle_name) \
     static tinytest::Bundle bundle_##bundle_name{TINYTEST_STRINGIFY_NAME(bundle_name)}
 
-#define TINYTEST_TEST_SIGNATURE(bundle_name, test_name) \
+#define TINYTEST_TEST_PROTOTYPE(bundle_name, test_name) \
     static bool test_##bundle_name##_##test_name()
 
 #define TINYTEST_TESTCASE(bundle_name, test_name) \
@@ -20,12 +20,14 @@
         &test_##bundle_name##_##test_name}
 
 #define TINYTEST_TEST(bundle_name, test_name)        \
-    TINYTEST_TEST_SIGNATURE(bundle_name, test_name); \
+    TINYTEST_TEST_PROTOTYPE(bundle_name, test_name); \
     TINYTEST_TESTCASE(bundle_name, test_name);       \
-    TINYTEST_TEST_SIGNATURE(bundle_name, test_name)
+    TINYTEST_TEST_PROTOTYPE(bundle_name, test_name)
 
 namespace tinytest
 {
+
+    struct Options;
 
     class TestCase
     {
@@ -35,6 +37,7 @@ namespace tinytest
 
         TestCase(Bundle& bundle, char const* name, Function function);
 
+    private:
         char const* m_name;
         Function    m_function;
     };
@@ -46,11 +49,15 @@ namespace tinytest
     public:
         Bundle(char const* name);
 
-        bool execute() const;
+        bool execute(Options const& options) const;
 
         static char const* resultLabel(bool result);
 
     private:
+        using showFunc_t = bool(*)(TestCase const*);
+        
+        bool execute(showFunc_t func)  const;
+
         char const*                  m_name;
         std::vector<TestCase const*> m_tests{};
     };

@@ -1,9 +1,14 @@
 #ifndef TT_TINYTEST_HPP
 #define TT_TINYTEST_HPP
 
+#include "options.hpp"
+
 #include <vector>
 
 #define TINYTEST_EXECUTE tinytest::TinyTest::execute()
+
+#define TINYTEST_SHOW_PASSED \
+    tinytest::TinyTest::instance().setOption(tinytest::Options::Bool::ShowPass, true);
 
 namespace tinytest
 {
@@ -27,10 +32,13 @@ namespace tinytest
 
         void registerBundle(Bundle const& bundle);
 
+        void setOption(Options::Bool option, bool value);
+
     private:
-        TinyTest() {}
+        TinyTest();
 
         std::vector<Bundle const*> m_bundles{};
+        Options                    m_options{};
     };
 
 }

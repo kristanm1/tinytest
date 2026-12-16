@@ -5,6 +5,12 @@
 
 using namespace tinytest;
 
+namespace
+{
+    char const* sc_pass = "[PASS] ";
+    char const* sc_fail = "[FAIL] ";
+}
+
 TestCase::TestCase(Bundle& bundle, char const* name, Function function)
     : m_name(name)
     , m_function(function)
@@ -19,20 +25,36 @@ Bundle::Bundle(char const* name) : m_name(name)
 
 char const* Bundle::resultLabel(bool result)
 {
-    return result ? "[PASS] " : "[FAIL] ";
+    return result ? sc_pass : sc_fail;
 }
 
-bool Bundle::execute() const
+bool Bundle::execute(showFunc_t func) const
 {
     bool result = true;
     for (auto test : m_tests)
-    {
-        bool testResult = test->m_function();
-        std::cout << Bundle::resultLabel(testResult) << test->m_name << "\n";
-
-        if (!testResult)
-            result = testResult;
-    }
+        if (!func(test))
+            result = false;
 
     return result;
+}
+
+bool Bundle::execute(Options const& options) const
+{
+    if (!options.showPassedTest)
+        return execute(
+            [](TestCase const* test){
+                bool testResult = test->m_function();
+                if (!testResult)
+                    std::cout << sc_fail << test->m_name << "\n";
+                return testResult;
+            }
+        );
+
+    return execute(
+        [](TestCase const* test){
+            bool testResult = test->m_function();
+            std::cout << Bundle::resultLabel(testResult) << test->m_name << "\n";
+            return testResult;
+        }
+    );
 }
