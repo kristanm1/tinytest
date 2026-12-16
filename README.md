@@ -10,6 +10,7 @@ Tests are registered automatically through static objects.
 - Define individual tests with `TINYTEST_TEST`.
 - Bundles and test cases are automatically registered.
 - Report individual test results as `[PASS]` or `[FAIL]`.
+- By default, only failed tests are displayed. To display all executed tests, use `TINYTEST_SHOW_PASSED`.
 - Return a process exit code from the test runner. 
 
 ## Build
@@ -46,6 +47,8 @@ TINYTEST_TEST(Math, Multiplication)
 
 int main()
 {
+    // TINYTEST_SHOW_PASSED
+    
     return TINYTEST_EXECUTE;
 }
 ```
