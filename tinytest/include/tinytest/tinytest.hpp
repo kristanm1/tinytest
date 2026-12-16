@@ -17,6 +17,7 @@ namespace tinytest
 
     class TinyTest
     {
+        friend class TestCase;
         friend class Bundle;
     public:
         static TinyTest& instance();

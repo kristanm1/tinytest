@@ -31,15 +31,17 @@ void TinyTest::destroy()
 
 int TinyTest::execute()
 {
-    auto& instance = TinyTest::instance();
-    int result     = EXIT_SUCCESS;
-    for (auto bundle : instance.m_bundles)
+    auto& instance      = TinyTest::instance();
+    int result          = EXIT_SUCCESS;
+    for (int i = 0; i < instance.m_bundles.size(); i++)
     {
+        auto bundle = instance.m_bundles[i];
         bundle->run(instance.m_options);
-        bundle->display();
 
-        if (bundle->m_testDisplayed && bundle != instance.m_bundles.back())
+        if (i > 0 && !bundle->m_separated && !instance.m_bundles[i - 1]->result())
             std::cout << '\n';
+
+        bundle->display();
 
         if (!bundle->result())
             result = EXIT_FAILURE;
