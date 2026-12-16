@@ -23,18 +23,14 @@ bool TestCase::isFirstBundle() const
     return TinyTest::instance().m_bundles[0] == &m_bundle;
 }
 
-bool TestCase::isBundleSeparated() const
+bool TestCase::isBundleDisplayed() const
 {
-    return m_bundle.m_separated;
-}
-
-void TestCase::separate() const
-{
-    m_bundle.m_separated = true;
+    return m_bundle.m_displayed;
 }
 
 void TestCase::display(bool result) const
 {
+    m_bundle.m_displayed = true;
     std::cout << Labels::result(result) << m_name << "\n";
 }
 
@@ -51,7 +47,7 @@ void Bundle::run(display_t callback)
         if (result)
             m_passedCount++;
         
-        m_separated |= callback(test, result);
+        callback(test, result);
     }
 }
 
@@ -65,25 +61,22 @@ void Bundle::run(Options const& options)
     if (!options.showPassedTest)
         run(
             [](TestCase const* test, bool result){
-                if (!result)
-                {
-                    if (!test->isBundleSeparated() && !test->isFirstBundle())
-                    {
-                        test->separate();
-                        std::cout << '\n';
-                    }
-
-                    test->display(result);
-                }
+                if (result)
+                    return;
                 
-                return !result;
+                if (!test->isBundleDisplayed() && !test->isFirstBundle())
+                    std::cout << '\n';
+
+                test->display(result);
             }
         );
     else
         run(
             [](TestCase const* test, bool result){
+                if (!test->isBundleDisplayed() && !test->isFirstBundle())
+                    std::cout << '\n';
+                
                 test->display(result);
-                return true;
             }
         );
 }

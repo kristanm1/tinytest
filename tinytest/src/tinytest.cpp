@@ -38,9 +38,9 @@ int TinyTest::execute()
         auto bundle = instance.m_bundles[i];
         bundle->run(instance.m_options);
 
-        if (i > 0 && !bundle->m_separated && !instance.m_bundles[i - 1]->result())
+        if (!bundle->m_displayed && i > 0 && instance.m_bundles[i - 1]->m_displayed)
             std::cout << '\n';
-
+        
         bundle->display();
 
         if (!bundle->result())

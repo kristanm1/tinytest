@@ -41,9 +41,8 @@ namespace tinytest
         using function_t = bool(*)(void);
         TestCase(Bundle& bundle, char const* name, function_t function);
 
-        bool isFirstBundle()   const;
-        bool isBundleSeparated() const;
-        void separate()        const;
+        bool isFirstBundle()     const;
+        bool isBundleDisplayed() const;
 
         bool run()                const { return m_function(); }
         void display(bool result) const;
@@ -66,13 +65,13 @@ namespace tinytest
         bool result()    const { return m_tests.size() == m_passedCount; }
 
     private:
-        using display_t = bool(*)(TestCase const*, bool result);
+        using display_t = void(*)(TestCase const*, bool result);
         void run(display_t callback);
 
         char const*                  m_name;
         std::vector<TestCase const*> m_tests{};
         unsigned                     m_passedCount = 0;
-        bool                         m_separated   = false;
+        bool                         m_displayed   = false;
     };
 
 }
