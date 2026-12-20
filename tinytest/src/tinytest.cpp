@@ -3,7 +3,8 @@
 
 #include <cstdlib>
 #include <iostream>
-#include <stdexcept>
+#include <algorithm>
+#include <cstring>
 
 using namespace tinytest;
 
@@ -31,19 +32,19 @@ void TinyTest::destroy()
 
 int TinyTest::execute()
 {
-    auto& instance      = TinyTest::instance();
-    int result          = EXIT_SUCCESS;
+    auto& instance = TinyTest::instance();
+    int result = EXIT_SUCCESS;
     for (int i = 0; i < instance.m_bundles.size(); i++)
     {
         auto bundle = instance.m_bundles[i];
-        bundle->run(instance.m_options);
+        bundle->run();
 
         if (!bundle->m_displayed && i > 0 && instance.m_bundles[i - 1]->m_displayed)
             std::cout << '\n';
         
         bundle->display();
 
-        if (!bundle->result())
+        if (bundle->result() != Result::Passed)
             result = EXIT_FAILURE;
     }
 

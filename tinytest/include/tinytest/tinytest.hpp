@@ -1,5 +1,5 @@
-#ifndef TT_TINYTEST_HPP
-#define TT_TINYTEST_HPP
+#ifndef TINYTEST_TINYTEST_HPP
+#define TINYTEST_TINYTEST_HPP
 
 #include "options.hpp"
 
@@ -35,6 +35,7 @@ namespace tinytest
         void registerBundle(Bundle& bundle);
 
         void setOption(Options::Bool option, bool value);
+        Options const& getOptions() const { return m_options; };
 
     private:
         TinyTest();

@@ -11,4 +11,5 @@ target_sources(tinytest
             include
         FILES
             include/tinytest/bundle.hpp
+            include/tinytest/options.hpp
             include/tinytest/tinytest.hpp)

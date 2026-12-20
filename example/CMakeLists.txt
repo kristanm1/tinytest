@@ -7,4 +7,5 @@ target_link_libraries(testexample
 target_sources(testexample
     PRIVATE
         src/test.cpp
+        src/exceptions.cpp
         src/main.cpp)

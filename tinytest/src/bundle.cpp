@@ -5,9 +5,16 @@
 
 using namespace tinytest;
 
-char const* Labels::result(bool result)
+namespace
 {
-    return result ? "[PASS] " : "[FAIL] ";
+
+    char const* s_outcomeLabel[] = { "[----] ", "[PASS] ", "[FAIL] "};
+
+}
+
+char const* Labels::result(Result result)
+{
+    return s_outcomeLabel[static_cast<int>(result)];
 }
 
 TestCase::TestCase(Bundle& bundle, char const* name, function_t function)
@@ -28,10 +35,15 @@ bool TestCase::isBundleDisplayed() const
     return m_bundle.m_displayed;
 }
 
-void TestCase::display(bool result) const
+bool TestCase::isPass() const
+{
+    return m_result == Result::Passed;
+}
+
+void TestCase::display() const
 {
     m_bundle.m_displayed = true;
-    std::cout << Labels::result(result) << m_name << "\n";
+    std::cout << Labels::result(m_result) << m_name << "\n";
 }
 
 Bundle::Bundle(char const* name) : m_name(name)
@@ -43,11 +55,30 @@ void Bundle::run(display_t callback)
 {
     for (auto test : m_tests)
     {
-        bool result = test->run();
-        if (result)
-            m_passedCount++;
+        try
+        {
+            test->run();
+        }
+        catch (...)
+        {
+            test->setResult(Result::Failed);
+        }
+
+        switch (test->m_result)
+        {
+            case Result::Passed:
+                m_passedCount++;
+                break;
+            case Result::Empty:
+                m_emptyCount++;
+                break;
+            case Result::Failed:
+            default:
+                break;
+        }
+            
         
-        callback(test, result);
+        callback(test);
     }
 }
 
@@ -56,27 +87,34 @@ void Bundle::display() const
     std::cout << Labels::result(result()) << m_name << " [BUNDLE]" << '\n';
 }
 
-void Bundle::run(Options const& options)
+Result Bundle::result() const
 {
+    return m_tests.size() == m_passedCount + m_emptyCount ? Result::Passed : Result::Failed;
+}
+
+void Bundle::run()
+{
+    Options const& options = TinyTest::instance().getOptions();
+
     if (!options.showPassedTest)
         run(
-            [](TestCase const* test, bool result){
-                if (result)
+            [](TestCase const* test){
+                if (test->isPass())
                     return;
                 
                 if (!test->isBundleDisplayed() && !test->isFirstBundle())
                     std::cout << '\n';
 
-                test->display(result);
+                test->display();
             }
         );
     else
         run(
-            [](TestCase const* test, bool result){
+            [](TestCase const* test){
                 if (!test->isBundleDisplayed() && !test->isFirstBundle())
                     std::cout << '\n';
                 
-                test->display(result);
+                test->display();
             }
         );
 }
