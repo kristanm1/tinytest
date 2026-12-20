@@ -6,7 +6,7 @@
 #define TINYTEST_STRINGIFY_IMP(x) #x
 #define TINYTEST_STRINGIFY_NAME(name) TINYTEST_STRINGIFY_IMP(name)
 
-#define TINYTEST_BUNDLE(bundle_name) \
+#define TINYTEST_BUNDLE(bundle_name)                                                   \
     static tinytest::Bundle bundle_##bundle_name{TINYTEST_STRINGIFY_NAME(bundle_name)}
 
 #define TINYTEST_TEST_PROTOTYPE(bundle_name, test_name) \
@@ -24,13 +24,15 @@
     TINYTEST_TESTCASE(bundle_name, test_name);       \
     TINYTEST_TEST_PROTOTYPE(bundle_name, test_name)
 
-#define TINYTEST_REQUIRE(expression)                                         \
-    if (expression) { testCase.setResult(tinytest::Result::Passed); }        \
+#define TINYTEST_REQUIRE(expression)                                  \
+    if (expression) { testCase.setResult(tinytest::Result::Passed); } \
     else { testCase.setResult(tinytest::Result::Failed); return; }
 
-#define TINYTEST_REQUIRE_THROW(expression, exception)                                           \
-    try { testCase.setResult(tinytest::Result::Failed); (expression); }              \
-    catch(exception const&) { testCase.setResult(tinytest::Result::Passed); }
+#define TINYTEST_REQUIRE_THROW(expression, exception)                \
+    { bool caught = false;                                           \
+    try { (expression); } catch(exception const&) { caught = true; } \
+    if (caught) { testCase.setResult(tinytest::Result::Passed); }    \
+    else { testCase.setResult(tinytest::Result::Failed); return; }}
 
 namespace tinytest
 {
