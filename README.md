@@ -9,8 +9,9 @@ Tests are registered automatically through static objects.
 - Define bundle with `TINYTEST_BUNDLE`.
 - Define individual tests with `TINYTEST_TEST`.
 - Bundles and test cases are automatically registered.
-- Report individual test results as `[PASS]` or `[FAIL]`.
-- By default, only failed tests are displayed. To display all executed tests, use `TINYTEST_SHOW_PASSED`.
+- Report individual test results as `[PASS]`, `[FAIL]` or empty `[----]`.
+- Test required conditions with `TINYTEST_REQUIRE` and `TINYTEST_REQUIRE_THROW`.
+- By default, only failed/empty tests are displayed. To display all executed tests, use `TINYTEST_SHOW_PASSED`.
 - Return a process exit code from the test runner. 
 
 ## Build
