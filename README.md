@@ -33,12 +33,12 @@ TINYTEST_BUNDLE(Math);
 
 TINYTEST_TEST(Math, Addition)
 {
-    return 2 + 3 == 5;
+    TINYTEST_REQUIRE(2 + 3 == 5);
 }
 
 TINYTEST_TEST(Math, Multiplication)
 {
-    return 2 * 3 == 6;
+    TINYTEST_REQUIRE(2 * 3 == 6);
 }
 ```
 
