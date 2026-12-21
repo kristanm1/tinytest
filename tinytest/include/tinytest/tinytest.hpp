@@ -7,41 +7,36 @@
 
 #define TINYTEST_EXECUTE tinytest::TinyTest::execute()
 
-#define TINYTEST_SHOW_PASSED \
-    tinytest::TinyTest::instance().setOption(tinytest::Options::Bool::ShowPass, true);
+#define TINYTEST_SHOW_PASSED                                                 \
+    tinytest::TinyTest::instance().m_displayTestCallback =                   \
+    tinytest::Callbacks::getCallback(tinytest::Callbacks::DisplayTest::All)
+
+#define TINYTEST_SHOW_ABSOLUTE_PATH                                              \
+    tinytest::TinyTest::instance().m_processFileCallback =                       \
+    tinytest::Callbacks::getCallback(tinytest::Callbacks::ProcessFile::FullPath)
 
 namespace tinytest
 {
 
-    class Bundle;
+    struct Bundle;
 
-    class TinyTest
+    struct TinyTest
     {
-        friend class TestCase;
-        friend class Bundle;
-    public:
+        std::vector<Bundle*> m_bundles{};
+
+        Callbacks::processFile_t m_processFileCallback;
+        Callbacks::displayTest_t m_displayTestCallback;
+
         static TinyTest& instance();
         static int       execute();
-    
-    private:
-        static void destroy();
 
-        static TinyTest* s_instance;
-
-    public:
         TinyTest(TinyTest const&)            = delete;
         TinyTest& operator=(TinyTest const&) = delete;
 
         void registerBundle(Bundle& bundle);
-
-        void setOption(Options::Bool option, bool value);
-        Options const& getOptions() const { return m_options; };
-
+    
     private:
         TinyTest();
-
-        Options              m_options{};
-        std::vector<Bundle*> m_bundles{};
     };
 
 }

@@ -8,10 +8,10 @@ Tests are registered automatically through static objects.
 - Group tests into **bundles**.
 - Define bundle with `TINYTEST_BUNDLE`.
 - Define individual tests with `TINYTEST_TEST`.
-- Bundles and test cases are automatically registered.
-- Report individual test results as `[PASS]`, `[FAIL]` or empty `[----]`.
-- Test required conditions with `TINYTEST_REQUIRE` and `TINYTEST_REQUIRE_THROW`.
-- By default, only failed/empty tests are displayed. To display all executed tests, use `TINYTEST_SHOW_PASSED`.
+- Report individual test results as `[PASS]`, `[FAIL]` or `[TODO]` (for tests without assertions).
+- Check conditions with `TINYTEST_REQUIRE` and `TINYTEST_REQUIRE_THROW`.
+- Hide passed test results by default to reduce output noise. Use `TINYTEST_SHOW_PASSED` to display all test results.
+- Display bundle summaries and source filenames for bundles that did not pass. Use `TINYTEST_SHOW_ABSOLUTE_PATH` to display absolute source file paths.
 - Return a process exit code from the test runner. 
 
 ## Build
@@ -24,7 +24,7 @@ cmake --build build
 ## Writing tests
 
 Include `tinytest/bundle.hpp` in a test source file. Declare a bundle, then define
-tests belonging to that bundle. Each test returns a `bool`.
+tests belonging to that bundle. Use `TINYTEST_REQUIRE` to check conditions and `TINYTEST_REQUIRE_THROW` to verify that an expression throws the expected exception.
 
 ```cpp
 #include "tinytest/bundle.hpp"
@@ -43,6 +43,9 @@ TINYTEST_TEST(Math, Multiplication)
 ```
 
 ## Running the tests
+
+Include `tinytest/tinytest.hpp` in the source file containing `main()`.
+
 ```cpp
 #include "tinytest/tinytest.hpp"
 
@@ -54,5 +57,6 @@ int main()
 }
 ```
 
-TinyTest executes the registered bundles and prints a result for each executed test,
-followed by a result for its bundle. A successful run returns `EXIT_SUCCESS` and a failed run returns `EXIT_FAILURE`.
+TinyTest executes all registered bundles and their test cases, printing a result for each test case followed by a summary for its bundle.
+
+The test runner returns `EXIT_SUCCESS` if all tests pass, or `EXIT_FAILURE` if any test fails.

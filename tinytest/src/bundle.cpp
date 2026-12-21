@@ -2,13 +2,14 @@
 #include "tinytest/tinytest.hpp"
 
 #include <iostream>
+#include <cstring>
 
 using namespace tinytest;
 
 namespace
 {
 
-    char const* s_outcomeLabel[] = { "[----] ", "[PASS] ", "[FAIL] "};
+    char const* s_outcomeLabel[] = { "[TODO] ", "[PASS] ", "[FAIL] "};
 
 }
 
@@ -17,41 +18,96 @@ char const* Labels::result(Result result)
     return s_outcomeLabel[static_cast<int>(result)];
 }
 
-TestCase::TestCase(Bundle& bundle, char const* name, function_t function)
+TestCase::TestCase(
+    Bundle* bundle,
+    char const* name,
+    std::size_t line,
+    function_t function)
     : m_bundle(bundle)
     , m_name(name)
+    , m_line(line)
     , m_function(function)
 {
-    bundle.m_tests.push_back(this);
+    bundle->m_tests.push_back(this);
+
+    unsigned nameLen = std::strlen(name);
+    if (bundle->m_maxNameLen < nameLen)
+        bundle->m_maxNameLen = nameLen;
+    
+    bundle->updateMaxLineDigits(line);
+}
+
+bool TestCase::callback(bool result, std::size_t line)
+{
+    m_line = line;
+
+    if (result)
+        m_result = tinytest::Result::Passed;
+    else
+    {
+        m_result = tinytest::Result::Failed;
+        m_bundle->updateMaxLineDigits(line);
+    }
+
+    return result;
 }
 
 bool TestCase::isFirstBundle() const
 {
-    return TinyTest::instance().m_bundles[0] == &m_bundle;
-}
-
-bool TestCase::isBundleDisplayed() const
-{
-    return m_bundle.m_displayed;
-}
-
-bool TestCase::isPass() const
-{
-    return m_result == Result::Passed;
+    return TinyTest::instance().m_bundles[0] == m_bundle;
 }
 
 void TestCase::display() const
 {
-    m_bundle.m_displayed = true;
-    std::cout << Labels::result(m_result) << m_name << "\n";
+    m_bundle->m_displayed = true;
+
+    std::cout << Labels::result(m_result) << m_name;
+
+    unsigned nameLen = std::strlen(m_name);
+    for (unsigned i = nameLen; i < m_bundle->m_maxNameLen; i++)
+        std::cout << ' ';
+
+    if (m_result != Result::Passed)
+    {
+        unsigned lineDigs = 0;
+        std::size_t line = m_line;
+        while (line > 0)
+        {
+            line /= 10;
+            lineDigs++;
+        }
+
+        std::cout << " at line ";
+        for (unsigned i = 0; i < m_bundle->m_maxLineDigs - lineDigs; i++)
+            std::cout << ' ';
+        
+        std::cout << m_line;
+    }
+    
+    std::cout << '\n';
 }
 
-Bundle::Bundle(char const* name) : m_name(name)
+Bundle::Bundle(char const* name, const char* file)
+    : m_name(name)
+    , m_file(file)
 {
     TinyTest::instance().registerBundle(*this);
 }
 
-void Bundle::run(display_t callback)
+void Bundle::updateMaxLineDigits(std::size_t line)
+{
+    unsigned lineDigs = 0;
+    while (line > 0)
+    {
+        line /= 10;
+        lineDigs++;
+    }
+
+    if (m_maxLineDigs < lineDigs)
+        m_maxLineDigs = lineDigs;
+}
+
+void Bundle::run(Callbacks::displayTest_t callback)
 {
     for (auto test : m_tests)
     {
@@ -61,7 +117,7 @@ void Bundle::run(display_t callback)
         }
         catch (...)
         {
-            test->setResult(Result::Failed);
+            test->m_result = Result::Failed;
         }
 
         switch (test->m_result)
@@ -82,39 +138,29 @@ void Bundle::run(display_t callback)
     }
 }
 
-void Bundle::display() const
+void Bundle::display(std::size_t i, bool previousDisplayed, Callbacks::processFile_t callback) const
 {
-    std::cout << Labels::result(result()) << m_name << " [BUNDLE]" << '\n';
+    if (!m_displayed && i > 0 && previousDisplayed)
+        std::cout << '\n';
+
+    std::cout << Labels::result(result()) << m_name << " [BUNDLE]";
+
+    if (result() != Result::Passed)
+        std::cout << " in file " << callback(m_file);
+    
+    std::cout << '\n';
 }
 
 Result Bundle::result() const
 {
-    return m_tests.size() == m_passedCount + m_emptyCount ? Result::Passed : Result::Failed;
-}
+    if (m_tests.empty())
+        return Result::Empty;
 
-void Bundle::run()
-{
-    Options const& options = TinyTest::instance().getOptions();
-
-    if (!options.showPassedTest)
-        run(
-            [](TestCase const* test){
-                if (test->isPass())
-                    return;
-                
-                if (!test->isBundleDisplayed() && !test->isFirstBundle())
-                    std::cout << '\n';
-
-                test->display();
-            }
-        );
-    else
-        run(
-            [](TestCase const* test){
-                if (!test->isBundleDisplayed() && !test->isFirstBundle())
-                    std::cout << '\n';
-                
-                test->display();
-            }
-        );
+    if (m_tests.size() == m_passedCount)
+        return Result::Passed;
+    
+    if (m_tests.size() == m_passedCount + m_emptyCount)
+        return Result::Empty;
+    
+    return Result::Failed;
 }

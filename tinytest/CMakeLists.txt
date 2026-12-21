@@ -1,8 +1,13 @@
-add_library(tinytest STATIC)
+add_library(tinytestlib STATIC)
 
-target_sources(tinytest
+target_compile_features(tinytestlib
+    PUBLIC
+        cxx_std_11)
+
+target_sources(tinytestlib
     PRIVATE
         src/bundle.cpp
+        src/options.cpp
         src/tinytest.cpp
     
     PUBLIC

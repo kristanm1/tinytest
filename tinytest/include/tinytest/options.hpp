@@ -1,17 +1,30 @@
-#ifndef TINYTEST_CONFIGS_HPP
-#define TINYTEST_CONFIGS_HPP
+#ifndef TINYTEST_OPTIONS_HPP
+#define TINYTEST_OPTIONS_HPP
 
 namespace tinytest
 {
 
-    struct Options
+    struct TestCase;
+
+    struct Callbacks
     {
-        enum class Bool
+        using processFile_t = char const*(*)(char const* file);
+        using displayTest_t = void(*)(TestCase const* test);
+
+        enum class ProcessFile
         {
-            ShowPass,
+            FileName,
+            FullPath,
         };
 
-        bool showPassedTest = false;
+        enum class DisplayTest
+        {
+            FailAndEmpty,
+            All,
+        };
+
+        static processFile_t getCallback(ProcessFile file);
+        static displayTest_t getCallback(DisplayTest test);
     };
 
 }

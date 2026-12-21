@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.23)
 
-project(tinytest_example)
+option(TINYTEST_BUILD_EXAMPLES "Build tinytest examples" ON)
+
+project(tinytest)
 
 add_subdirectory(tinytest)
-add_subdirectory(example)
+
+if(TINYTEST_BUILD_EXAMPLES)
+    add_subdirectory(example)
+endif()

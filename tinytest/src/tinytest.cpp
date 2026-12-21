@@ -1,64 +1,46 @@
 #include "tinytest/tinytest.hpp"
 #include "tinytest/bundle.hpp"
 
-#include <cstdlib>
 #include <iostream>
+#include <cassert>
 #include <algorithm>
 #include <cstring>
 
 using namespace tinytest;
 
-TinyTest* TinyTest::s_instance = nullptr;
-
 TinyTest& TinyTest::instance()
 {
-    if (!s_instance)
-    {
-        s_instance = new TinyTest();
-        std::atexit([]{ TinyTest::destroy(); });
-    }
-
-    return *s_instance;
+    static TinyTest instance{};
+    return instance;
 }
 
-TinyTest::TinyTest() {
-
-}
-
-void TinyTest::destroy()
-{
-    delete s_instance;
-}
+TinyTest::TinyTest()
+    : m_processFileCallback(Callbacks::getCallback(Callbacks::ProcessFile::FileName))
+    , m_displayTestCallback(Callbacks::getCallback(Callbacks::DisplayTest::FailAndEmpty))
+{}
 
 int TinyTest::execute()
 {
     auto& instance = TinyTest::instance();
+    std::sort(instance.m_bundles.begin(), instance.m_bundles.end(),
+        [](Bundle const* a, Bundle const* b){
+            return std::strcmp(a->m_name, b->m_name) < 0;
+        }
+    );
+
     int result = EXIT_SUCCESS;
-    for (int i = 0; i < instance.m_bundles.size(); i++)
+    for (std::size_t i = 0; i < instance.m_bundles.size(); i++)
     {
         auto bundle = instance.m_bundles[i];
-        bundle->run();
 
-        if (!bundle->m_displayed && i > 0 && instance.m_bundles[i - 1]->m_displayed)
-            std::cout << '\n';
-        
-        bundle->display();
+        bundle->run(instance.m_displayTestCallback);
+        bundle->display(i, i > 0 && instance.m_bundles[i - 1]->m_displayed, instance.m_processFileCallback);
 
         if (bundle->result() != Result::Passed)
             result = EXIT_FAILURE;
     }
 
     return result;
-}
-
-void TinyTest::setOption(Options::Bool option, bool value)
-{
-    switch (option)
-    {
-        case Options::Bool::ShowPass:
-            TinyTest::instance().m_options.showPassedTest = value;
-            break;
-    }
 }
 
 void TinyTest::registerBundle(Bundle& bundle)
