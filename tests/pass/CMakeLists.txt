@@ -2,7 +2,7 @@ add_executable(testpass)
 
 target_link_libraries(testpass
     PRIVATE
-        tinytestlib)
+        tinytest)
 
 target_sources(testpass
     PRIVATE

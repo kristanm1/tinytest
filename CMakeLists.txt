@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.23)
 option(TINYTEST_BUILD_EXAMPLES "Build tinytest examples" ON)
 option(TINYTEST_BUILD_TESTS "Build tinytest tests" OFF)
 
-project(tinytest)
+project(tinytest_project)
 
 include(CTest)
 

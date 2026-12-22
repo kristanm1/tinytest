@@ -2,7 +2,7 @@ add_executable(testtodofail)
 
 target_link_libraries(testtodofail
     PRIVATE
-        tinytestlib)
+        tinytest)
 
 target_sources(testtodofail
     PRIVATE
