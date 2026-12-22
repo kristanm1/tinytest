@@ -13,8 +13,7 @@ add_test(
     NAME testtodo
     COMMAND
         "${Python3_EXECUTABLE}"
-        "${CMAKE_CURRENT_SOURCE_DIR}/../../test_runners/test.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/${TINYTEST_CI_TEST_RUNNER}"
         --exepath "$<TARGET_FILE:testtodo>"
-        --expected "${CMAKE_CURRENT_SOURCE_DIR}/../../test_runners"
         --config $<CONFIG>
         --testname todo)

@@ -1,1 +1,1 @@
-{"returncode": 1, "stdout": "[FAIL] require_fail at line 8\n[FAIL] uncaught_exception_require at line 16\n[FAIL] uncaught_exception_throw at line 21\n[FAIL] bundle [BUNDLE] in file test.cpp\n"}
+{"returncode": 1, "stdout": "[FAIL] require_fail at line 8\n[FAIL] uncaught_exception_require at line 16\n[FAIL] uncaught_exception_throw at line 21\n[FAIL] bundle1 [BUNDLE] in file test1.cpp\n\n[FAIL] require_fail at line 8\n[FAIL] uncaught_exception_require at line 16\n[FAIL] uncaught_exception_throw at line 21\n[FAIL] bundle2 [BUNDLE] in file test2.cpp\n"}

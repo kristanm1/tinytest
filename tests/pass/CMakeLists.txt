@@ -6,15 +6,15 @@ target_link_libraries(testpass
 
 target_sources(testpass
     PRIVATE
-        test.cpp
+        test1.cpp
+        test2.cpp
         main.cpp)
 
 add_test(
     NAME testpass
     COMMAND
         "${Python3_EXECUTABLE}"
-        "${CMAKE_CURRENT_SOURCE_DIR}/../../test_runners/test.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/${TINYTEST_CI_TEST_RUNNER}"
         --exepath "$<TARGET_FILE:testpass>"
-        --expected "${CMAKE_CURRENT_SOURCE_DIR}/../../test_runners"
         --config $<CONFIG>
         --testname pass)

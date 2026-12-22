@@ -36,8 +36,8 @@ class TestCase:
     def outdir(self):
         return f'{config['expected-folder']}/{self.name}'
 
-    def outfile(self, testcase, prefix='.'):
-        return f'{prefix}/{self.outdir()}/{testcase['name']}'
+    def outfile(self, testcase):
+        return f'{Path(__file__).resolve().parent}/{self.outdir()}/{testcase['name']}'
 
     def execute(self, testcase, exepath):
         args = testcase['args']
@@ -58,14 +58,14 @@ class TestCase:
             file.write(json.dumps(out).encode('utf-8'))
             print(f'dumped {outfile}', '\n')
 
-    def load(self, testcase, prefix='.'):
-        path = self.outfile(testcase, prefix)
+    def load(self, testcase):
+        path = self.outfile(testcase,)
         print(path)
         with open(path, 'rb') as file:
             return json.loads(file.read())
 
-    def test(self, testcase, exepath, expectedPrefix, buildType):
-        expected = self.load(testcase, expectedPrefix)
+    def test(self, testcase, exepath, buildType):
+        expected = self.load(testcase)
         if not expected:
             return False
 

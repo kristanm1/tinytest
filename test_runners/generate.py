@@ -13,4 +13,8 @@ def generate(platform, buildType):
 
 
 if __name__ == '__main__':
+    # cmake -S . -B build -DTINYTEST_BUILD_TESTS=ON
+    # cmake --build build --config Debug
+    # ctest --test-dir build -C Debug --output-on-failure
+
     generate(Platform.Windows, 'Debug')
