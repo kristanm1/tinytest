@@ -9,6 +9,6 @@ TINYTEST_TEST(bundle1, require_pass)
 
 TINYTEST_TEST(bundle1, catch_exception)
 {
-    TINYTEST_REQUIRE_THROW(throw 8, int);
+    TINYTEST_REQUIRE_THROW(int, throw 0);
 }
 

@@ -34,10 +34,10 @@ class TestCase:
         return f'test{self.name}{ext[self.platform]}'
 
     def outdir(self):
-        return f'{config['expected-folder']}/{self.name}'
+        return f'{config["expected-folder"]}/{self.name}'
 
     def outfile(self, testcase):
-        return f'{Path(__file__).resolve().parent}/{self.outdir()}/{testcase['name']}'
+        return f'{Path(__file__).resolve().parent}/{self.outdir()}/{testcase["name"]}'
 
     def execute(self, testcase, exepath):
         args = testcase['args']

@@ -56,10 +56,10 @@ Include `tinytest/tinytest.hpp` in the source file containing `main()`.
 
 int main()
 {
-    // TINYTEST_SHOW_PASSED
+    // TINYTEST_SHOW_PASSED;
     // TINYTEST_SHOW_ABSOLUTE_PATH;
     
-    return TINYTEST_EXECUTE;
+    return TINYTEST_EXECUTE(argc, argv);
 }
 ```
 

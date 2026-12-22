@@ -1,4 +1,5 @@
 import argparse
+import sys
 from config import config
 from testcase import TestCase, platformStr
 
@@ -17,7 +18,7 @@ def test(executable, testname, buildType):
 
     print(f'Total PASSED: {passed} and FAILED: {failed} tests')
     if failed > 0:
-        raise 'Test failure'
+        sys.exit(1)
     
 
 if __name__ == '__main__':
