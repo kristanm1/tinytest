@@ -1,5 +1,10 @@
 # TinyTest
 
+![CI](https://github.com/kristanm1/tinytest/actions/workflows/ci.yml/badge.svg)
+![License](https://img.shields.io/github/license/kristanm1/tinytest)
+![CMake](https://img.shields.io/badge/CMake-supported-brightgreen)
+
+
 TinyTest is a small C++ testing framework built around test bundles and test cases.
 Tests are registered automatically through static objects.
 
