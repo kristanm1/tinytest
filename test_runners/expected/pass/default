@@ -1,1 +1,1 @@
-{"returncode": 1, "stdout": "[PASS] bundle1 [BUNDLE]\n[PASS] bundle2 [BUNDLE]\n"}
+{"returncode": 0, "stdout": "[PASS] bundle1 [BUNDLE]\n[PASS] bundle2 [BUNDLE]\n"}
