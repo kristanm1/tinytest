@@ -29,13 +29,20 @@
     TINYTEST_TESTCASE(bundle_name, test_name);       \
     TINYTEST_TEST_PROTOTYPE(bundle_name, test_name)
 
-#define TINYTEST_REQUIRE(expression)                                        \
-    do {if (!testCase.callback(expression, __LINE__)) return;} while(false)
+#define TINYTEST_REQUIRE(expression)                  \
+    do {                                              \
+        if (!testCase.callback(expression, __LINE__)) \
+            return;                                   \
+    } while(false)
 
-#define TINYTEST_REQUIRE_THROW(expression, exception)                              \
-    do { bool caught = false;                                                      \
-    try { (expression); } catch(exception const&) { caught = true; } catch(...) {} \
-    if (!testCase.callback(caught, __LINE__)) return; } while(false)
+#define TINYTEST_REQUIRE_THROW(expression, exception) \
+    do {                                              \
+        bool caught = false;                          \
+        try { expression; }                           \
+        catch(exception const&) { caught = true; }    \
+        if (!testCase.callback(caught, __LINE__))     \
+            return;                                   \
+    } while(false)
 
 namespace tinytest
 {
@@ -88,13 +95,9 @@ namespace tinytest
 
         unsigned m_passedCount = 0;
         unsigned m_emptyCount  = 0;
-        unsigned m_maxNameLen  = 0;
-        unsigned m_maxLineDigs = 0;
         bool     m_displayed   = false;
 
         Bundle(char const* name, char const* file);
-
-        void updateMaxLineDigits(std::size_t line);
 
         void run(Callbacks::displayTest_t callback);
         void display(std::size_t i, bool previousDisplayed, Callbacks::processFile_t callback) const;

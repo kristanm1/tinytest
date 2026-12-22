@@ -6,7 +6,5 @@ target_link_libraries(example
 
 target_sources(example
     PRIVATE
-        testpass.cpp
-        testtodo.cpp
-        testfail.cpp
+        math.cpp
         main.cpp)

@@ -1,0 +1,1 @@
+{"returncode": 1, "stdout": "[TODO] todo at line 5\n[FAIL] fail at line 11\n[FAIL] bundle [BUNDLE] in file test.cpp\n"}

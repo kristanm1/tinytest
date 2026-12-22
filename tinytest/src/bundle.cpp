@@ -2,7 +2,6 @@
 #include "tinytest/tinytest.hpp"
 
 #include <iostream>
-#include <cstring>
 
 using namespace tinytest;
 
@@ -29,12 +28,6 @@ TestCase::TestCase(
     , m_function(function)
 {
     bundle->m_tests.push_back(this);
-
-    unsigned nameLen = std::strlen(name);
-    if (bundle->m_maxNameLen < nameLen)
-        bundle->m_maxNameLen = nameLen;
-    
-    bundle->updateMaxLineDigits(line);
 }
 
 bool TestCase::callback(bool result, std::size_t line)
@@ -44,10 +37,7 @@ bool TestCase::callback(bool result, std::size_t line)
     if (result)
         m_result = tinytest::Result::Passed;
     else
-    {
         m_result = tinytest::Result::Failed;
-        m_bundle->updateMaxLineDigits(line);
-    }
 
     return result;
 }
@@ -63,26 +53,8 @@ void TestCase::display() const
 
     std::cout << Labels::result(m_result) << m_name;
 
-    unsigned nameLen = std::strlen(m_name);
-    for (unsigned i = nameLen; i < m_bundle->m_maxNameLen; i++)
-        std::cout << ' ';
-
     if (m_result != Result::Passed)
-    {
-        unsigned lineDigs = 0;
-        std::size_t line = m_line;
-        while (line > 0)
-        {
-            line /= 10;
-            lineDigs++;
-        }
-
-        std::cout << " at line ";
-        for (unsigned i = 0; i < m_bundle->m_maxLineDigs - lineDigs; i++)
-            std::cout << ' ';
-        
-        std::cout << m_line;
-    }
+        std::cout << " at line " << m_line;
     
     std::cout << '\n';
 }
@@ -92,19 +64,6 @@ Bundle::Bundle(char const* name, const char* file)
     , m_file(file)
 {
     TinyTest::instance().registerBundle(*this);
-}
-
-void Bundle::updateMaxLineDigits(std::size_t line)
-{
-    unsigned lineDigs = 0;
-    while (line > 0)
-    {
-        line /= 10;
-        lineDigs++;
-    }
-
-    if (m_maxLineDigs < lineDigs)
-        m_maxLineDigs = lineDigs;
 }
 
 void Bundle::run(Callbacks::displayTest_t callback)

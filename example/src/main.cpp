@@ -10,5 +10,5 @@ int main(int argc, char *argv[])
     // Uncomment the next line to display absolute source file paths.
     // TINYTEST_SHOW_ABSOLUTE_PATH;
 
-    return TINYTEST_EXECUTE;
+    return TINYTEST_EXECUTE(argc, argv);
 }

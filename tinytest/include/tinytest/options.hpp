@@ -6,6 +6,14 @@ namespace tinytest
 
     struct TestCase;
 
+    struct Options
+    {
+        bool m_showPass         = false;
+        bool m_showAbsolutePath = false;
+        bool m_help             = false;
+        bool m_error            = false;
+    };
+
     struct Callbacks
     {
         using processFile_t = char const*(*)(char const* file);
@@ -14,7 +22,7 @@ namespace tinytest
         enum class ProcessFile
         {
             FileName,
-            FullPath,
+            AbsolutePath,
         };
 
         enum class DisplayTest
