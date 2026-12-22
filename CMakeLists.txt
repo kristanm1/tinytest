@@ -15,14 +15,4 @@ endif()
 
 if(TINYTEST_BUILD_TESTS)
     add_subdirectory(tests)
-    find_package(Python3 REQUIRED COMPONENTS Interpreter)
-
-    add_test(
-        NAME testpass
-        COMMAND
-            "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/test_runners/test.py"
-            "${CMAKE_CURRENT_SOURCE_DIR}"
-    )
-
 endif()

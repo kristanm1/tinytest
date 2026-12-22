@@ -15,26 +15,16 @@ platformStr = {
     Platform.Linux: 'unix',
 }
 
-class BuildType(Enum):
-    Debug = 0
-    Release = 1
-
-buildTypeStr = {
-    BuildType.Debug: 'Debug',
-    BuildType.Release: 'Release',
-}
-
 class TestCase:
-    def __init__(self, name, platform, buildType):
+    def __init__(self, name, platform):
         self.name = name
         self.platform = platform
-        self.buildType = buildType
 
     def dirname(self):
         return f'{self.name}'
 
-    def exedir(self):
-        return f'../{config["build-folder"]}/tests/{self.name}/{buildTypeStr[self.buildType]}'
+    def exedir(self, buildType):
+        return f'../{config["build-folder"]}/tests/{self.name}/{buildType}'
 
     def exename(self):
         ext = {
@@ -44,21 +34,22 @@ class TestCase:
         return f'test{self.name}{ext[self.platform]}'
 
     def outdir(self):
-        return f'{config['expected-folder']}/{buildTypeStr[self.buildType]}/{self.name}'
+        return f'{config['expected-folder']}/{self.name}'
 
-    def outfile(self, testcase):
-        return f'{self.outdir()}/{testcase['name']}'
+    def outfile(self, testcase, prefix='.'):
+        return f'{prefix}/{self.outdir()}/{testcase['name']}'
 
-    def execute(self, testcase):
-        exename = '/'.join([self.exedir(), self.exename()])
-        result = subprocess.run([exename, *testcase['args']], capture_output=True, text=True)
+    def execute(self, testcase, exepath):
+        args = testcase['args']
+        print(exepath)
+        result = subprocess.run([exepath, *args], capture_output=True, text=True)
         return {
             'returncode': result.returncode,
             'stdout': result.stdout.replace("\r", ""),
         }
 
-    def generate(self, testcase):
-        out = self.execute(testcase)
+    def generate(self, testcase, buildType):
+        out = self.execute(testcase, '/'.join([self.exedir(buildType), self.exename()]))
 
         outfile = self.outfile(testcase)
         Path(self.outdir()).mkdir(parents=True, exist_ok=True)
@@ -67,16 +58,21 @@ class TestCase:
             file.write(json.dumps(out).encode('utf-8'))
             print(f'dumped {outfile}', '\n')
 
-    def load(self, testcase):
-        with open(self.outfile(testcase), 'rb') as file:
+    def load(self, testcase, prefix='.'):
+        path = self.outfile(testcase, prefix)
+        print(path)
+        with open(path, 'rb') as file:
             return json.loads(file.read())
 
-    def test(self, testcase):
-        expected = self.load(testcase)
+    def test(self, testcase, exepath, expectedPrefix, buildType):
+        expected = self.load(testcase, expectedPrefix)
         if not expected:
             return False
 
-        return expected == self.execute(testcase)
+        if not exepath:
+            exepath = '/'.join([self.exedir(buildType), self.exename()])
+
+        return expected == self.execute(testcase, exepath)
         
             
 

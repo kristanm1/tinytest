@@ -1,1 +1,0 @@
-{"returncode": 0, "stdout": "Usage: tinytest [options]\nOptions:\n   --show-passed          Display passed test results\n   --show-absolute-path   Display absolute source file paths\n   --help                 Display this help message\n"}
