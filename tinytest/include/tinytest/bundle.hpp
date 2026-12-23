@@ -38,7 +38,7 @@
 #define TINYTEST_REQUIRE_THROW(exception, ...)                  \
     do {                                                        \
         bool caught = false;                                    \
-        try { (__VA_ARGS__); }                                    \
+        try                     { (__VA_ARGS__); }              \
         catch(exception const&) { caught = true; }              \
         if (!testCase.callback(caught, __LINE__, #__VA_ARGS__)) \
             return;                                             \
